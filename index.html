@@ -111,10 +111,10 @@ nav{bottom:auto;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px)}
 #shareStar,#invite{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 #shareStar{border-radius:50%;z-index:2}
 #shareStar:hover{box-shadow:0 0 16px #fff9b994 inset}
-#invite{width:max-content;height:auto;min-height:44px;padding:4px;line-height:1.7;letter-spacing:.04em;font-family:"Songti SC","STSong",serif;color:#48634c;transform:translate(-50%,-50%) rotate(var(--tilt));animation:inkIn 1s ease .85s both;text-align:center;border-radius:4px}
-#invite svg{width:2.7em;height:1.5em;margin:0 auto;display:block;overflow:visible}
+#invite{pointer-events:none;width:max-content;height:auto;min-height:44px;padding:4px;line-height:1.7;letter-spacing:.04em;font-family:"Songti SC","STSong",serif;color:#48634c;transform:translate(-50%,-50%) rotate(var(--tilt));animation:inkIn .3s ease both;text-align:center;border-radius:4px}
+
 @keyframes inkIn{from{opacity:0;margin-top:4px}to{opacity:1;margin-top:0}}
-@media (max-height:479px) and (orientation:landscape){#invite{color:#fff8df;text-shadow:0 1px 3px #1d4932;font-size:14px!important}#invite svg{transform:scaleX(-1)}}
+@media (max-height:479px) and (orientation:landscape){#invite{color:#fff8df;text-shadow:0 1px 3px #1d4932;font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){#invite{animation:none}}
 #linkBox{position:fixed;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:min(88vw,360px);background:#fff9eb;color:#214633;padding:20px;border-radius:12px;box-shadow:0 5px 24px #17372c33;text-align:center}
 #linkBox input{width:100%;font-size:16px;margin-top:14px;padding:8px;border:1px solid #c5cbbd;background:white}
@@ -125,7 +125,7 @@ nav{bottom:auto;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px)}
 <main aria-label="世界上最小的圣诞树">
 <canvas aria-hidden="true" aria-label="空调遥控器里的圣诞树。点击可暂停或继续，结束后点击返回礼盒。">空调遥控器调到 25 度，翻过来，电池仓里的弹簧变成了一棵圣诞树。</canvas>
 <button id="shareStar" hidden aria-label="分享这份圣诞礼物"></button>
-<button id="invite" hidden><span id="shareText" role="status">轻点星星<br>分享给朋友</span><svg viewBox="0 0 46 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><path d="M4 2Q9 20 42 18M35 12L42 18 34 23"/></svg></button>
+<div id="invite" role="status" hidden><span id="shareText"></span></div>
 <div id="linkBox" role="dialog" aria-label="复制分享链接" hidden><label>长按复制礼物链接<input readonly></label><button>关闭</button></div>
 <nav hidden aria-label="动画控制">
 <button id="cue" hidden>轻点开启声音</button>
@@ -765,16 +765,16 @@ function positionShare(){
 }
 function shareState(){
  const visible=!waiting&&time>=reveal;
- shareButton.hidden=invite.hidden=!visible;
+ shareButton.hidden=!visible;
  if(!visible){
-  clearTimeout(feedbackTimer);message.innerHTML='轻点星星<br>分享给朋友';
+  clearTimeout(feedbackTimer);invite.hidden=true;message.textContent='';
   linkBox.hidden=true
  }
 }
 function feedback(html){
  clearTimeout(feedbackTimer);
- message.innerHTML=html;
- feedbackTimer=setTimeout(()=>{message.innerHTML='轻点星星<br>分享给朋友'},3000)
+ message.innerHTML=html;invite.hidden=false;
+ feedbackTimer=setTimeout(()=>{invite.hidden=true;message.textContent=''},3000)
 }
 async function shareGift(){
  if(sharing||waiting||time<reveal)return;
@@ -794,7 +794,7 @@ async function shareGift(){
   }
  }finally{sharing=false}
 }
-shareButton.onclick=invite.onclick=shareGift;
+shareButton.onclick=shareGift;
 linkBox.querySelector('button').onclick=()=>{linkBox.hidden=true;shareButton.focus()};
 linkBox.querySelector('input').onclick=e=>e.target.select();
 
